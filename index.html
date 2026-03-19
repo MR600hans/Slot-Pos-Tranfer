@@ -127,13 +127,15 @@
 
   .slot-grid {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     gap: 4px;
+    align-items: center;
     position: relative;
   }
 
-  .slot-row {
+  .slot-col {
     display: flex;
+    flex-direction: column;
     gap: 4px;
   }
 
@@ -265,6 +267,55 @@
 
   .btn-danger:hover { background: rgba(248,81,73,0.1); }
 
+  /* ── DRAG HANDLE ── */
+  .drag-handle {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 0.3rem 0.2rem;
+    cursor: grab;
+    flex-shrink: 0;
+    opacity: 0.35;
+    transition: opacity 0.15s;
+  }
+
+  .drag-handle:active { cursor: grabbing; }
+  .line-item:hover .drag-handle { opacity: 0.8; }
+
+  .drag-handle span {
+    display: block;
+    width: 16px;
+    height: 2px;
+    background: var(--muted);
+    border-radius: 2px;
+  }
+
+  /* dragging state on the original slot */
+  .line-item.drag-placeholder {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ghost */
+  #drag-ghost {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    left: 0; top: 0;
+    background: var(--card);
+    border: 1px solid var(--accent);
+    border-radius: 7px;
+    padding: 0.55rem 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--neon);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.7), 0 0 24px rgba(240,180,41,0.18);
+    will-change: transform;
+  }
+
   .selection-status {
     font-size: 0.72rem;
     color: var(--muted);
@@ -278,14 +329,8 @@
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    max-height: 360px;
-    overflow-y: auto;
     padding-right: 2px;
   }
-
-  .line-list::-webkit-scrollbar { width: 4px; }
-  .line-list::-webkit-scrollbar-track { background: transparent; }
-  .line-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
 
   .line-item {
     display: flex;
@@ -328,7 +373,54 @@
   /* ── RIGHT PANEL ── */
   .right-panel { display: flex; flex-direction: column; gap: 1.2rem; }
 
-  /* ── CODE OUTPUT ── */
+  /* ── CODE TABS ── */
+  .code-tabs-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .code-tabs {
+    display: flex;
+    gap: 0.4rem;
+    flex: 1;
+  }
+
+  .code-tab {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    padding: 0.3rem 0.9rem;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .code-tab:hover { border-color: var(--muted); color: var(--text); }
+
+  .code-tab.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(240,180,41,0.08);
+  }
+
+  .code-tab.ts-tab.active {
+    border-color: #3178c6;
+    color: #5ba4f5;
+    background: rgba(49,120,198,0.08);
+  }
+
+  .ts-keyword { color: #c792ea; }
+  .ts-type    { color: #82aaff; }
+  .ts-comment { color: #8b949e; }
+  .ts-number  { color: #f78c6c; }
+  .ts-bracket { color: #e6edf3; }
+  .ts-string  { color: #c3e88d; }
+
   .code-block {
     background: #0d1117;
     border: 1px solid var(--border);
@@ -406,7 +498,43 @@
     border-radius: 8px;
     font-size: 0.75rem;
     color: var(--muted);
+    margin-bottom: 0.6rem;
   }
+
+  .reel-heights-row {
+    gap: 0.6rem;
+    padding: 0.6rem 1.2rem;
+    margin-bottom: 0;
+  }
+
+  .reel-height-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+  }
+
+  .reel-height-label span {
+    color: var(--neon);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.55rem;
+  }
+
+  .reel-height-label input {
+    width: 44px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.78rem;
+    padding: 0.2rem 0.4rem;
+    border-radius: 5px;
+    text-align: center;
+  }
+
+  .reel-height-label input:focus { outline: 1px solid var(--neon); border-color: var(--neon); }
 
   .config-row label { display: flex; align-items: center; gap: 0.5rem; }
 
@@ -437,17 +565,77 @@
 
   .var-name-input:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
 
-  /* line name badge */
-  .line-badge {
-    width: 22px; height: 22px;
-    border-radius: 4px;
-    background: rgba(240,180,41,0.15);
-    border: 1px solid rgba(240,180,41,0.3);
-    display: flex; align-items: center; justify-content: center;
+  /* ── LINE MINIMAP ── */
+  .minimap-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.9rem 1.2rem;
+    margin-top: 0.6rem;
+  }
+
+  .minimap-bar-title {
     font-family: 'Orbitron', sans-serif;
-    font-size: 0.55rem;
-    color: var(--accent);
-    flex-shrink: 0;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    margin-bottom: 0.7rem;
+    text-transform: uppercase;
+  }
+
+  .minimap-grid {
+    display: grid;
+    grid-template-columns: repeat(5, max-content);
+    gap: 0.6rem 0.7rem;
+  }
+
+  .minimap-card {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .minimap-card:hover {
+    border-color: rgba(0,229,255,0.4);
+    background: rgba(0,229,255,0.04);
+  }
+
+  .minimap-card.active-preview {
+    border-color: var(--neon);
+    background: rgba(0,229,255,0.08);
+  }
+
+  .minimap-empty {
+    font-size: 0.7rem;
+    color: #444;
+    letter-spacing: 0.1em;
+    padding: 0.4rem 0;
+  }
+
+  .config-row.applied {
+    background: rgba(63,185,80,0.1);
+    border-color: rgba(63,185,80,0.4);
+  }
+
+  /* minimap card: label on left */
+  .minimap-card {
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .minimap-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.58rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    min-width: 20px;
+    text-align: right;
   }
 </style>
 </head>
@@ -462,9 +650,25 @@
 <div style="max-width:1100px;margin:0 auto;padding:0 1.5rem;">
   <div class="config-row">
     <label>REELS (寬) <input type="number" id="cfg-cols" value="5" min="2" max="10"></label>
-    <label>ROWS (高) <input type="number" id="cfg-rows" value="3" min="1" max="8"></label>
-    <label>VARIABLE NAME <input type="text" id="cfg-varname" class="var-name-input" value="AwardLine"></label>
-    <button class="btn btn-ghost" onclick="applyConfig()">APPLY</button>
+    <label>GO VAR <input type="text" id="cfg-varname-go" class="var-name-input" value="AwardLine"></label>
+    <label>TS VAR <input type="text" id="cfg-varname-ts" class="var-name-input" value="LINE_POSITIONS"></label>
+    <button class="btn btn-ghost" onclick="applyReels()" style="margin-left:auto">APPLY</button>
+  </div>
+  <div class="config-row reel-heights-row" id="reel-heights-row">
+    <!-- dynamically filled -->
+  </div>
+  <!-- Line minimap -->
+  <div class="minimap-bar">
+    <div class="minimap-bar-title" style="justify-content:space-between;display:flex;align-items:center;width:100%">
+      <span style="display:flex;align-items:center;gap:0.5rem">
+        <span style="display:inline-block;width:5px;height:5px;background:var(--neon);border-radius:50%;box-shadow:0 0 5px var(--neon)"></span>
+        LINE OVERVIEW
+      </span>
+      <button class="btn btn-ghost" onclick="exportMinimapPng()" style="font-size:0.62rem;padding:0.25rem 0.7rem;" id="export-png-btn">⬇ EXPORT PNG</button>
+    </div>
+    <div class="minimap-grid" id="minimap-grid">
+      <span class="minimap-empty">NO LINES DEFINED</span>
+    </div>
   </div>
 </div>
 
@@ -479,7 +683,6 @@
       <div class="slot-wrapper">
         <div class="reel-labels" id="reel-labels"></div>
         <div class="grid-area">
-          <div class="row-labels" id="row-labels"></div>
           <div class="slot-grid" id="slot-grid"></div>
         </div>
       </div>
@@ -507,22 +710,30 @@
   <!-- RIGHT -->
   <div class="right-panel">
 
-    <!-- Position map info -->
-    <div class="panel">
-      <div class="panel-title">POSITION MAP</div>
-      <div style="overflow-x:auto;">
-        <table class="info-table" id="pos-table"></table>
-      </div>
-    </div>
-
     <!-- Code output -->
     <div class="panel">
-      <div class="panel-title">GO CODE OUTPUT</div>
-      <div class="code-block" id="code-output"><span style="color:#444">// lines will appear here</span></div>
-      <div class="copy-row">
-        <button class="btn btn-ghost" onclick="copyCode()">COPY CODE</button>
-        <button class="btn btn-ghost" onclick="exportAll()">COPY ALL MAPS</button>
-        <span class="copied-badge" id="copied-badge">✓ COPIED</span>
+      <div class="panel-title">CODE OUTPUT</div>
+      <div class="code-tabs-bar">
+        <div class="code-tabs">
+          <button class="code-tab active" id="tab-go" onclick="switchTab('go')">GO</button>
+          <button class="code-tab ts-tab" id="tab-ts" onclick="switchTab('ts')">TYPESCRIPT</button>
+        </div>
+        <button class="btn btn-ghost" onclick="copyMapsOnly()" style="font-size:0.65rem;padding:0.3rem 0.8rem;">COPY ALL MAPS</button>
+        <span class="copied-badge" id="copied-badge-maps">✓ COPIED</span>
+      </div>
+      <div id="pane-go">
+        <div class="code-block" id="code-output"><span style="color:#444">// lines will appear here</span></div>
+        <div class="copy-row">
+          <button class="btn btn-ghost" onclick="copyCode()">COPY GO</button>
+          <span class="copied-badge" id="copied-badge">✓ COPIED</span>
+        </div>
+      </div>
+      <div id="pane-ts" style="display:none">
+        <div class="code-block" id="ts-output"><span style="color:#444">// lines will appear here</span></div>
+        <div class="copy-row">
+          <button class="btn btn-ghost" onclick="copyTs()">COPY TS</button>
+          <span class="copied-badge" id="copied-badge-ts">✓ COPIED</span>
+        </div>
       </div>
     </div>
 
@@ -530,45 +741,130 @@
 </div>
 
 <script>
-let COLS = 5, ROWS = 3;
+let COLS = 5;
+let REEL_HEIGHTS = [3, 3, 3, 3, 3]; // per-reel row count
 let selected = {}; // col -> row
 let lines = [];    // array of arrays of pos numbers
 
+// cumulative offset for col: sum of heights of reels 0..col-1
+function reelOffset(col) {
+  let off = 0;
+  for (let c = 0; c < col; c++) off += REEL_HEIGHTS[c];
+  return off;
+}
+
 function posNum(col, row) {
-  return col * ROWS + row;
+  return reelOffset(col) + row;
+}
+
+// given a posNum, return {col, row}
+function posToColRow(pn) {
+  let off = 0;
+  for (let c = 0; c < COLS; c++) {
+    if (pn < off + REEL_HEIGHTS[c]) return { col: c, row: pn - off };
+    off += REEL_HEIGHTS[c];
+  }
+  return null;
+}
+
+function buildReelHeightInputs() {
+  const row = document.getElementById('reel-heights-row');
+  row.innerHTML = '';
+  const label = document.createElement('span');
+  label.textContent = 'ROWS (高)';
+  label.style.marginRight = '0.3rem';
+  row.appendChild(label);
+  for (let c = 0; c < COLS; c++) {
+    const wrap = document.createElement('label');
+    wrap.className = 'reel-height-label';
+    const tag = document.createElement('span');
+    tag.textContent = `R${c}`;
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.min = 1; inp.max = 10;
+    inp.value = REEL_HEIGHTS[c] ?? 3;
+    inp.id = `cfg-rh-${c}`;
+    wrap.appendChild(tag);
+    wrap.appendChild(inp);
+    row.appendChild(wrap);
+  }
+  const applyBtn = document.createElement('button');
+  applyBtn.className = 'btn btn-ghost';
+  applyBtn.textContent = 'APPLY';
+  applyBtn.style.marginLeft = 'auto';
+  applyBtn.onclick = applyRows;
+  row.appendChild(applyBtn);
+}
+
+function applyReels() {
+  const newCols = Math.max(2, Math.min(10, parseInt(document.getElementById('cfg-cols').value) || 5));
+  const newHeights = [];
+  for (let c = 0; c < newCols; c++) {
+    const inp = document.getElementById(`cfg-rh-${c}`);
+    newHeights.push(inp ? (Math.max(1, Math.min(10, parseInt(inp.value) || 3))) : (REEL_HEIGHTS[c] || 3));
+  }
+  COLS = newCols;
+  REEL_HEIGHTS = newHeights;
+  lines = [];
+  selected = {};
+
+  // mark top row as applied
+  const topRow = document.getElementById('cfg-cols').closest('.config-row');
+  topRow.classList.add('applied');
+  topRow.querySelectorAll('input').forEach(inp => {
+    inp.addEventListener('input', () => topRow.classList.remove('applied'), { once: true });
+  });
+
+  buildReelHeightInputs();
+  buildGrid();
+  renderLines();
+  updateCodeOutput();
+}
+
+function applyRows() {
+  const newHeights = [];
+  for (let c = 0; c < COLS; c++) {
+    const inp = document.getElementById(`cfg-rh-${c}`);
+    newHeights.push(inp ? Math.max(1, Math.min(10, parseInt(inp.value) || 3)) : 3);
+  }
+  REEL_HEIGHTS = newHeights;
+  lines = [];
+  selected = {};
+
+  // mark rows row as applied
+  const rowsRow = document.getElementById('reel-heights-row');
+  rowsRow.classList.add('applied');
+  rowsRow.querySelectorAll('input').forEach(inp => {
+    inp.addEventListener('input', () => rowsRow.classList.remove('applied'), { once: true });
+  });
+
+  buildGrid();
+  renderLines();
+  updateCodeOutput();
 }
 
 function buildGrid() {
   selected = {};
   updateAddBtn();
 
-  // reel labels
+  // reel labels (column headers)
   const rl = document.getElementById('reel-labels');
   rl.innerHTML = '';
+  // offset for label width to match column width
   for (let c = 0; c < COLS; c++) {
     const d = document.createElement('div');
     d.className = 'reel-label';
-    d.textContent = `R${c}`;
+    d.textContent = `R${c} (${REEL_HEIGHTS[c]})`;
     rl.appendChild(d);
   }
 
-  // row labels
-  const rowL = document.getElementById('row-labels');
-  rowL.innerHTML = '';
-  for (let r = 0; r < ROWS; r++) {
-    const d = document.createElement('div');
-    d.className = 'row-label';
-    d.textContent = `[${r}]`;
-    rowL.appendChild(d);
-  }
-
-  // grid
+  // column-based grid
   const grid = document.getElementById('slot-grid');
   grid.innerHTML = '';
-  for (let r = 0; r < ROWS; r++) {
-    const rowDiv = document.createElement('div');
-    rowDiv.className = 'slot-row';
-    for (let c = 0; c < COLS; c++) {
+  for (let c = 0; c < COLS; c++) {
+    const colDiv = document.createElement('div');
+    colDiv.className = 'slot-col';
+    for (let r = 0; r < REEL_HEIGHTS[c]; r++) {
       const cell = document.createElement('div');
       cell.className = 'slot-cell';
       cell.dataset.col = c;
@@ -576,9 +872,9 @@ function buildGrid() {
       const pn = posNum(c, r);
       cell.innerHTML = `<span class="pos-num">${pn}</span><span class="coord">[${c},${r}]</span>`;
       cell.addEventListener('click', () => toggleCell(c, r));
-      rowDiv.appendChild(cell);
+      colDiv.appendChild(cell);
     }
-    grid.appendChild(rowDiv);
+    grid.appendChild(colDiv);
   }
 
   buildPosTable();
@@ -669,7 +965,111 @@ function clearAllLines() {
   updateCodeOutput();
 }
 
+function renderMinimap() {
+  const container = document.getElementById('minimap-grid');
+  container.innerHTML = '';
+  if (lines.length === 0) {
+    container.innerHTML = '<span class="minimap-empty">NO LINES DEFINED</span>';
+    return;
+  }
+
+  const CELL = 21;
+  const GAP  = 3;
+  const maxRows = Math.max(...REEL_HEIGHTS);
+  const W = COLS * CELL + (COLS - 1) * GAP;
+  const H = maxRows * CELL + (maxRows - 1) * GAP;
+
+  lines.forEach((positions, i) => {
+    const posSet = new Set(positions);
+
+    const card = document.createElement('div');
+    card.className = 'minimap-card';
+
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+    // defs / glow filter
+    const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+    const filter = document.createElementNS('http://www.w3.org/2000/svg', 'filter');
+    filter.setAttribute('id', `glow-${i}`);
+    filter.innerHTML = `<feGaussianBlur stdDeviation="1.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>`;
+    defs.appendChild(filter);
+    svg.appendChild(defs);
+
+    // cells — vertically centered per column
+    for (let c = 0; c < COLS; c++) {
+      const h = REEL_HEIGHTS[c];
+      const colH = h * CELL + (h - 1) * GAP;
+      const yOff = Math.round((H - colH) / 2); // center offset
+      for (let r = 0; r < h; r++) {
+        const pn = posNum(c, r);
+        const x = c * (CELL + GAP);
+        const y = yOff + r * (CELL + GAP);
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', x);
+        rect.setAttribute('y', y);
+        rect.setAttribute('width', CELL);
+        rect.setAttribute('height', CELL);
+        rect.setAttribute('rx', 4);
+        if (posSet.has(pn)) {
+          rect.setAttribute('fill', '#f0b429');
+          rect.setAttribute('filter', `url(#glow-${i})`);
+        } else {
+          rect.setAttribute('fill', '#3a4150');
+        }
+        svg.appendChild(rect);
+      }
+    }
+
+    // line path — also use centered y offset
+    const pathPoints = [];
+    for (let c = 0; c < COLS; c++) {
+      const h = REEL_HEIGHTS[c];
+      const colH = h * CELL + (h - 1) * GAP;
+      const yOff = Math.round((H - colH) / 2);
+      const p = positions.find(pn => {
+        const cr = posToColRow(pn);
+        return cr && cr.col === c;
+      });
+      const r = p !== undefined ? posToColRow(p).row : 0;
+      const cx = c * (CELL + GAP) + CELL / 2;
+      const cy = yOff + r * (CELL + GAP) + CELL / 2;
+      pathPoints.push(`${cx},${cy}`);
+    }
+
+    const polyline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    polyline.setAttribute('points', pathPoints.join(' '));
+    polyline.setAttribute('fill', 'none');
+    polyline.setAttribute('stroke', 'rgba(240,180,41,0.7)');
+    polyline.setAttribute('stroke-width', '2.5');
+    polyline.setAttribute('stroke-linejoin', 'round');
+    svg.appendChild(polyline);
+
+    const label = document.createElement('div');
+    label.className = 'minimap-label';
+    label.textContent = `L${i + 1}`;
+
+    card.appendChild(label);
+    card.appendChild(svg);
+
+    card.addEventListener('mouseenter', () => {
+      highlightLine(positions);
+      card.classList.add('active-preview');
+    });
+    card.addEventListener('mouseleave', () => {
+      clearPreview();
+      refreshGrid();
+      card.classList.remove('active-preview');
+    });
+
+    container.appendChild(card);
+  });
+}
+
 function renderLines() {
+  renderMinimap();
   document.getElementById('line-count').textContent = lines.length;
   const list = document.getElementById('line-list');
   if (lines.length === 0) {
@@ -680,23 +1080,155 @@ function renderLines() {
   lines.forEach((positions, i) => {
     const item = document.createElement('div');
     item.className = 'line-item';
+    item.dataset.index = i;
     item.innerHTML = `
+      <div class="drag-handle"><span></span><span></span><span></span></div>
       <div class="line-badge">${i + 1}</div>
       <span class="line-num">#${String(i + 1).padStart(2, '0')}</span>
       <span class="line-positions">{${positions.join(', ')}}</span>
       <button class="btn btn-danger" onclick="removeLine(${i});event.stopPropagation()">✕</button>
     `;
-    item.addEventListener('mouseenter', () => highlightLine(positions));
-    item.addEventListener('mouseleave', () => { clearPreview(); refreshGrid(); });
+    const handle = item.querySelector('.drag-handle');
+    handle.addEventListener('mousedown', e => startDrag(e, i));
+    handle.addEventListener('touchstart', e => startDrag(e, i), { passive: false });
+    item.addEventListener('mouseenter', () => { if (!dragState.active) highlightLine(positions); });
+    item.addEventListener('mouseleave', () => { if (!dragState.active) { clearPreview(); refreshGrid(); } });
     list.appendChild(item);
   });
 }
 
+/* ── iOS-style smooth drag ── */
+let dragState = { active: false };
+let itemRects = [];
+const DRAG_GAP = 8; // matches gap: 0.5rem
+
+function startDrag(e, fromIdx) {
+  e.preventDefault();
+  const point = e.touches ? e.touches[0] : e;
+  const allItems = [...document.querySelectorAll('.line-item')];
+
+  // snapshot rects before any mutation
+  itemRects = allItems.map(el => el.getBoundingClientRect());
+  const rect = itemRects[fromIdx];
+
+  dragState = {
+    active: true,
+    fromIdx,
+    toIdx: fromIdx,
+    offsetX: point.clientX - rect.left,
+    offsetY: point.clientY - rect.top,
+    itemH: rect.height,
+    ghost: null,
+  };
+
+  // make original invisible but keep layout space
+  allItems[fromIdx].classList.add('drag-placeholder');
+
+  // give all other items a smooth transition for sliding
+  allItems.forEach((el, i) => {
+    if (i !== fromIdx) {
+      el.style.transition = 'transform 0.22s cubic-bezier(0.34,1.2,0.64,1)';
+      el.style.willChange = 'transform';
+    }
+  });
+
+  // build ghost
+  const ghost = document.createElement('div');
+  ghost.id = 'drag-ghost';
+  ghost.style.width = rect.width + 'px';
+  // copy visible content only (no nested buttons that would duplicate)
+  ghost.innerHTML = allItems[fromIdx].innerHTML;
+  document.body.appendChild(ghost);
+  dragState.ghost = ghost;
+  moveGhost(point.clientX, point.clientY, true);
+
+  document.addEventListener('mousemove', onDragMove);
+  document.addEventListener('mouseup', onDragEnd);
+  document.addEventListener('touchmove', onDragMove, { passive: false });
+  document.addEventListener('touchend', onDragEnd);
+}
+
+function moveGhost(cx, cy, initial) {
+  const x = cx - dragState.offsetX;
+  const y = cy - dragState.offsetY;
+  const scale = initial ? 1 : 1.04;
+  const rot = initial ? 0 : -0.8;
+  dragState.ghost.style.transform = `translate(${x}px,${y}px) scale(${scale}) rotate(${rot}deg)`;
+}
+
+function calcToIdx(clientY) {
+  // compare ghost center Y against each item's original midpoint
+  const ghostMid = clientY - dragState.offsetY + dragState.itemH / 2;
+  let best = dragState.fromIdx;
+  let bestDist = Infinity;
+  itemRects.forEach((r, i) => {
+    const mid = r.top + r.height / 2;
+    const d = Math.abs(ghostMid - mid);
+    if (d < bestDist) { bestDist = d; best = i; }
+  });
+  return best;
+}
+
+function applyShifts(toIdx) {
+  const { fromIdx, itemH } = dragState;
+  const step = itemH + DRAG_GAP;
+  const allItems = [...document.querySelectorAll('.line-item')];
+  allItems.forEach((el, i) => {
+    if (i === fromIdx) return;
+    let shift = 0;
+    if (fromIdx < toIdx && i > fromIdx && i <= toIdx) shift = -step;
+    if (fromIdx > toIdx && i >= toIdx && i < fromIdx) shift = step;
+    el.style.transform = `translateY(${shift}px)`;
+  });
+}
+
+function onDragMove(e) {
+  if (!dragState.active) return;
+  e.preventDefault();
+  const point = e.touches ? e.touches[0] : e;
+  moveGhost(point.clientX, point.clientY, false);
+
+  const newTo = calcToIdx(point.clientY);
+  if (newTo !== dragState.toIdx) {
+    dragState.toIdx = newTo;
+    applyShifts(newTo);
+  }
+}
+
+function onDragEnd(e) {
+  if (!dragState.active) return;
+
+  document.removeEventListener('mousemove', onDragMove);
+  document.removeEventListener('mouseup', onDragEnd);
+  document.removeEventListener('touchmove', onDragMove);
+  document.removeEventListener('touchend', onDragEnd);
+
+  // strip transitions & transforms before re-render
+  document.querySelectorAll('.line-item').forEach(el => {
+    el.style.transition = '';
+    el.style.transform = '';
+    el.style.willChange = '';
+  });
+
+  dragState.ghost.remove();
+  const { fromIdx, toIdx } = dragState;
+  dragState.active = false;
+
+  if (fromIdx !== toIdx) {
+    const [moved] = lines.splice(fromIdx, 1);
+    lines.splice(toIdx, 0, moved);
+    updateCodeOutput();
+  }
+
+  renderLines();
+}
+
 function updateCodeOutput() {
-  const varName = document.getElementById('cfg-varname').value || 'AwardLine';
+  const varName = document.getElementById('cfg-varname-go').value || 'AwardLine';
   const el = document.getElementById('code-output');
   if (lines.length === 0) {
     el.innerHTML = '<span style="color:#444">// lines will appear here</span>';
+    updateTsOutput();
     return;
   }
   const maxLen = String(lines.length).length;
@@ -709,13 +1241,15 @@ function updateCodeOutput() {
   });
   html += `<span class="go-brace">}</span>`;
   el.innerHTML = html;
+  updateTsOutput();
 }
 
 function buildPosTable() {
   const t = document.getElementById('pos-table');
+  if (!t) return;
   let html = '<tr><th>POS</th><th>REEL</th><th>ROW</th></tr>';
   for (let c = 0; c < COLS; c++) {
-    for (let r = 0; r < ROWS; r++) {
+    for (let r = 0; r < REEL_HEIGHTS[c]; r++) {
       const pn = posNum(c, r);
       html += `<tr><td style="color:var(--neon)">${pn}</td><td>${c}</td><td>${r}</td></tr>`;
     }
@@ -724,7 +1258,7 @@ function buildPosTable() {
 }
 
 function copyCode() {
-  const varName = document.getElementById('cfg-varname').value || 'AwardLine';
+  const varName = document.getElementById('cfg-varname-go').value || 'AwardLine';
   if (lines.length === 0) return;
   const maxLen = String(lines.length).length;
   let text = `// ${varName} ${varName}\nvar ${varName} = [][]int{\n`;
@@ -736,43 +1270,80 @@ function copyCode() {
   navigator.clipboard.writeText(text).then(() => showCopied());
 }
 
-function exportAll() {
-  const varName = document.getElementById('cfg-varname').value || 'AwardLine';
-  let text = '';
+function switchTab(tab) {
+  document.getElementById('tab-go').classList.toggle('active', tab === 'go');
+  document.getElementById('tab-ts').classList.toggle('active', tab === 'ts');
+  document.getElementById('pane-go').style.display = tab === 'go' ? '' : 'none';
+  document.getElementById('pane-ts').style.display = tab === 'ts' ? '' : 'none';
+}
 
+function updateTsOutput() {
+  const varName = document.getElementById('cfg-varname-ts').value || 'LINE_POSITIONS';
+  const el = document.getElementById('ts-output');
+  if (lines.length === 0) {
+    el.innerHTML = '<span style="color:#444">// lines will appear here</span>';
+    return;
+  }
+  const GROUP = 5;
+  let html = `<span class="ts-keyword">static</span> <span class="ts-string">${varName}</span> = <span class="ts-bracket">[</span>\n`;
+  lines.forEach((positions, i) => {
+    if (i % GROUP === 0) {
+      const from = i + 1;
+      const to = Math.min(i + GROUP, lines.length);
+      html += `\t<span class="ts-comment">// Line ${from}-${to}</span>\n`;
+    }
+    const nums = positions.map(n => `<span class="ts-number">${n}</span>`).join(', ');
+    html += `\t<span class="ts-bracket">[</span> ${nums} <span class="ts-bracket">],</span> <span class="ts-comment">// Line ${i + 1}</span>\n`;
+  });
+  html += `<span class="ts-bracket">];</span>`;
+  el.innerHTML = html;
+}
+
+function copyTs() {
+  if (lines.length === 0) return;
+  const varName = document.getElementById('cfg-varname-ts').value || 'LINE_POSITIONS';
+  const GROUP = 5;
+  let text = `static ${varName} = [\n`;
+  lines.forEach((positions, i) => {
+    if (i % GROUP === 0) {
+      const from = i + 1;
+      const to = Math.min(i + GROUP, lines.length);
+      text += `\t// Line ${from}-${to}\n`;
+    }
+    text += `\t[ ${positions.join(', ')} ], // Line ${i + 1}\n`;
+  });
+  text += `];`;
+  navigator.clipboard.writeText(text).then(() => {
+    const badge = document.getElementById('copied-badge-ts');
+    badge.classList.add('show');
+    setTimeout(() => badge.classList.remove('show'), 2000);
+  });
+}
+
+function copyMapsOnly() {
+  let text = '';
   // NumToPos
   text += `// NumToPos NumToPos\nvar NumToPos = [][]int{\n`;
   for (let c = 0; c < COLS; c++) {
-    for (let r = 0; r < ROWS; r++) {
+    for (let r = 0; r < REEL_HEIGHTS[c]; r++) {
       const pn = posNum(c, r);
       text += `\t{${c}, ${r}}, // ${pn}\n`;
     }
   }
   text += `}\n\n`;
-
   // PosToNum
   text += `// PosToNum PosToNum\nvar PosToNum = [][]int{\n`;
   for (let c = 0; c < COLS; c++) {
     const nums = [];
-    for (let r = 0; r < ROWS; r++) nums.push(posNum(c, r));
-    const max = posNum(COLS - 1, 0);
-    const maxLen = String(max + ROWS - 1).length;
+    for (let r = 0; r < REEL_HEIGHTS[c]; r++) nums.push(posNum(c, r));
     text += `\t{${nums.join(', ')}}, // ${c}\n`;
   }
-  text += `}\n\n`;
-
-  // AwardLine
-  if (lines.length > 0) {
-    const maxLen = String(lines.length).length;
-    text += `// ${varName} ${varName}\nvar ${varName} = [][]int{\n`;
-    lines.forEach((positions, i) => {
-      const lineNum = String(i + 1).padStart(maxLen, ' ');
-      text += `\t{${positions.join(', ')}}, //${lineNum}\n`;
-    });
-    text += `}`;
-  }
-
-  navigator.clipboard.writeText(text).then(() => showCopied());
+  text += `}`;
+  navigator.clipboard.writeText(text).then(() => {
+    const badge = document.getElementById('copied-badge-maps');
+    badge.classList.add('show');
+    setTimeout(() => badge.classList.remove('show'), 2000);
+  });
 }
 
 function showCopied() {
@@ -781,19 +1352,108 @@ function showCopied() {
   setTimeout(() => badge.classList.remove('show'), 2000);
 }
 
-function applyConfig() {
-  const c = parseInt(document.getElementById('cfg-cols').value) || 5;
-  const r = parseInt(document.getElementById('cfg-rows').value) || 3;
-  COLS = Math.max(2, Math.min(10, c));
-  ROWS = Math.max(1, Math.min(8, r));
-  lines = [];
-  selected = {};
-  buildGrid();
-  renderLines();
-  updateCodeOutput();
+async function exportMinimapPng() {
+  if (lines.length === 0) return;
+
+  const CELL = 21, GAP = 3;
+  const PER_ROW = 5;
+  const LABEL_W = 24;
+  const CARD_PAD = 4;
+  const maxRows = Math.max(...REEL_HEIGHTS);
+  const svgW = COLS * CELL + (COLS - 1) * GAP;
+  const svgH = maxRows * CELL + (maxRows - 1) * GAP;
+  const cardW = LABEL_W + 5 + svgW + CARD_PAD * 2;
+  const cardH = svgH + CARD_PAD * 2;
+  const COL_GAP = 11, ROW_GAP = 10;
+
+  const rows = Math.ceil(lines.length / PER_ROW);
+  const cols = Math.min(lines.length, PER_ROW);
+  const canvasW = cols * cardW + (cols - 1) * COL_GAP;
+  const canvasH = rows * cardH + (rows - 1) * ROW_GAP;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = canvasW;
+  canvas.height = canvasH;
+  const ctx = canvas.getContext('2d');
+  // transparent background — no fill
+
+  for (let i = 0; i < lines.length; i++) {
+    const positions = lines[i];
+    const posSet = new Set(positions);
+    const col = i % PER_ROW;
+    const row = Math.floor(i / PER_ROW);
+    const ox = col * (cardW + COL_GAP) + CARD_PAD;
+    const oy = row * (cardH + ROW_GAP) + CARD_PAD;
+
+    // label
+    ctx.font = `bold 9px "Orbitron", monospace`;
+    ctx.fillStyle = '#8b949e';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`L${i + 1}`, ox + LABEL_W, oy + svgH / 2);
+
+    const gx = ox + LABEL_W + 5; // grid x start
+
+    // draw cells
+    for (let c = 0; c < COLS; c++) {
+      const h = REEL_HEIGHTS[c];
+      const colH = h * CELL + (h - 1) * GAP;
+      const yOff = Math.round((svgH - colH) / 2);
+      for (let r = 0; r < h; r++) {
+        const pn = posNum(c, r);
+        const x = gx + c * (CELL + GAP);
+        const y = oy + yOff + r * (CELL + GAP);
+        ctx.beginPath();
+        ctx.roundRect(x, y, CELL, CELL, 4);
+        if (posSet.has(pn)) {
+          ctx.fillStyle = '#f0b429';
+          ctx.shadowColor = 'rgba(240,180,41,0.6)';
+          ctx.shadowBlur = 6;
+        } else {
+          ctx.fillStyle = '#3a4150';
+          ctx.shadowBlur = 0;
+        }
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+    }
+
+    // draw connecting line
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(240,180,41,0.75)';
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = 'round';
+    for (let c = 0; c < COLS; c++) {
+      const h = REEL_HEIGHTS[c];
+      const colH = h * CELL + (h - 1) * GAP;
+      const yOff = Math.round((svgH - colH) / 2);
+      const p = positions.find(pn => { const cr = posToColRow(pn); return cr && cr.col === c; });
+      const r = p !== undefined ? posToColRow(p).row : 0;
+      const px = gx + c * (CELL + GAP) + CELL / 2;
+      const py = oy + yOff + r * (CELL + GAP) + CELL / 2;
+      c === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+
+  // download
+  const link = document.createElement('a');
+  link.download = 'line-overview.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
 }
 
 // init
+buildReelHeightInputs();
+const _topRow = document.getElementById('cfg-cols').closest('.config-row');
+_topRow.classList.add('applied');
+_topRow.querySelectorAll('input').forEach(inp => {
+  inp.addEventListener('input', () => _topRow.classList.remove('applied'), { once: true });
+});
+document.getElementById('reel-heights-row').classList.add('applied');
+document.getElementById('reel-heights-row').querySelectorAll('input').forEach(inp => {
+  inp.addEventListener('input', () => document.getElementById('reel-heights-row').classList.remove('applied'), { once: true });
+});
 buildGrid();
 renderLines();
 updateCodeOutput();
